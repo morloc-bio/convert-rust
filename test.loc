@@ -1,0 +1,5 @@
+--' The convert test suite against convert-rust
+module test-convert-rust (test, testReference)
+
+import bio/convert.test (test, testReference)
+import bio/convert-rust

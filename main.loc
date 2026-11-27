@@ -1,0 +1,208 @@
+--' Rust implementations of the functions convert specifies
+module convert-rust (*)
+
+import bio/convert
+import bio/bio-rust
+import root-rust
+import vector-rust
+import stream-rust
+
+record Rust => GffNode = "CvGffNode"
+record Rust => GtfLine = "CvGtfLine"
+record Rust => Bed3 = "CvBed3"
+record Rust => Bed6 = "CvBed6"
+record Rust => Bed12 = "CvBed12"
+record Rust => Complexity = "CvComplexity"
+record Rust => GffGeneAnn = "CvGffGeneAnn"
+record Rust => GffTxAnn = "CvGffTxAnn"
+data Rust => GffEntry = "CvGffEntry"
+
+source Rust from "convert.rs"
+  ( "cv_gff_entry" as gffEntryWith
+  , "cv_entry_root" as entryRootWith
+  , "cv_entry_seq" as entrySeqWith
+  , "cv_entry_tx_models" as entryTxModelsWith
+  , "cv_gff_gene_info" as gffGeneInfoWith
+  , "cv_attr_values" as attrValuesWith
+  , "cv_append_text" as appendTextWith
+  , "cv_reset_file" as resetFileWith
+  , "cv_format_fasta" as formatFastaWith
+  , "cv_format_fastq" as formatFastqWith
+  , "cv_format_gff3" as formatGff3With
+  , "cv_format_gtf" as formatGtfWith
+  , "cv_format_bed3" as formatBed3With
+  , "cv_format_bed6" as formatBed6With
+  , "cv_format_bed12" as formatBed12With
+  , "cv_stream_fastq_pairs" as readFastqPairsWith
+  , "cv_write_fastq_pairs" as writeFastqPairsWith
+  , "cv_stream_gtf_filtered" as readGtfFilteredWith
+  , "cv_stream_gtf_lines" as readGtfLinesWith
+  , "cv_gtf_trees" as gtfTreesWith
+  , "cv_filter_gtf_lines" as filterGtfLinesWith
+  , "cv_fasta_names" as fastaNamesWith
+  , "cv_write_transcript_fasta" as writeTranscriptFastaWith
+  , "cv_write_transcript_fasta_pull" as writeTranscriptFastaPullNativeWith
+  , "cv_write_fasta_pull" as writeFastaPullNativeWith
+  , "cv_open_pairs" as openPairsWith
+  , "cv_next_pairs" as nextPairsNativeWith
+  , "cv_open_reads" as openReadsWith
+  , "cv_next_reads" as nextReadsNativeWith
+  , "cv_stream_fasta" as readFastaWith
+  , "cv_write_fasta" as writeFastaWith
+  , "cv_stream_fastq" as readFastqWith
+  , "cv_write_fastq" as writeFastqWith
+  , "cv_stream_gff3" as readGff3With
+  , "cv_write_gff3" as writeGff3With
+  , "cv_stream_gtf" as readGtfWith
+  , "cv_write_gtf" as writeGtfWith
+  , "cv_stream_bed3" as readBed3With
+  , "cv_write_bed3" as writeBed3With
+  , "cv_stream_bed6" as readBed6With
+  , "cv_write_bed6" as writeBed6With
+  , "cv_stream_bed12" as readBed12With
+  , "cv_write_bed12" as writeBed12With
+  )
+
+-- Each native takes `bioRustAnchor 0`: convert.rs names bio-rust's types, and
+-- a type mapping does not bring bio.rs into a pool (compiler
+-- model/runtime/issues/build-and-text.md).
+gffEntryWith :: Int -> Root Str GffNode -> GffEntry
+entryRootWith :: Int -> GffEntry -> Root Str GffNode
+entrySeqWith :: Int -> GffEntry -> Str
+entryTxModelsWith :: Int -> Int -> GffEntry -> [TxModel Str]
+gffGeneInfoWith :: Int -> Root Str GffNode -> ?GeneInfo
+attrValuesWith :: Int -> Str -> Str -> [Str]
+appendTextWith :: Int -> Str -> Str -> <IO> ()
+resetFileWith :: Int -> Str -> <IO> ()
+formatFastaWith :: Int -> [NamedSeq] -> Str
+formatFastqWith :: Int -> [SeqRead] -> Str
+formatGff3With :: Int -> Int -> [Root Str GffNode] -> Str
+formatGtfWith :: Int -> [Root Str GffNode] -> Str
+formatBed3With :: Int -> [Bed3] -> Str
+formatBed6With :: Int -> [Bed6] -> Str
+formatBed12With :: Int -> [Bed12] -> Str
+readFastqPairsWith :: Int -> Str -> Str -> Sink ReadPair -> <IO> ()
+writeFastqPairsWith :: Int -> Str -> Str -> Source ReadPair -> <IO> ()
+readGtfFilteredWith :: Int -> [Str] -> Bool -> Str -> Sink (Root Str GffNode) -> <IO> ()
+readGtfLinesWith :: Int -> Str -> Sink GtfLine -> <IO> ()
+gtfTreesWith :: Int -> [GtfLine] -> [Root Str GffNode]
+filterGtfLinesWith :: Int -> [Str] -> Bool -> [GtfLine] -> [GtfLine]
+fastaNamesWith :: Int -> Str -> <IO> [Str]
+writeTranscriptFastaWith :: Int -> Str -> [Str] -> [TxModel Str] -> Str -> <IO> [Str]
+writeTranscriptFastaPullNativeWith :: Int -> [Str] -> [TxModel Str] -> Str -> <IO> (Bool, Str, [NamedSeq]) -> <IO> [Str]
+writeFastaPullNativeWith :: Int -> Str -> <IO> (Bool, Str, [NamedSeq]) -> <IO> [Str]
+openPairsWith :: Int -> [Str] -> [Str] -> <IO> Int
+nextPairsNativeWith :: Int -> Int -> <IO> (Bool, Str, [ReadPair])
+openReadsWith :: Int -> [Str] -> <IO> Int
+nextReadsNativeWith :: Int -> Int -> <IO> (Bool, Str, [SeqRead])
+readFastaWith :: Int -> Str -> Sink (Fasta NamedSeq) -> <IO> ()
+writeFastaWith :: Int -> Str -> Source (Fasta NamedSeq) -> <IO> ()
+readFastqWith :: Int -> Str -> Sink (Fastq SeqRead) -> <IO> ()
+writeFastqWith :: Int -> Str -> Source (Fastq SeqRead) -> <IO> ()
+readGff3With :: Int -> Str -> Sink (Gff3 (Root Str GffNode)) -> <IO> ()
+writeGff3With :: Int -> Str -> Source (Gff3 (Root Str GffNode)) -> <IO> ()
+readGtfWith :: Int -> Str -> Sink (Gtf (Root Str GffNode)) -> <IO> ()
+writeGtfWith :: Int -> Str -> Source (Gtf (Root Str GffNode)) -> <IO> ()
+readBed3With :: Int -> Str -> Sink (Bed Bed3) -> <IO> ()
+writeBed3With :: Int -> Str -> Source (Bed Bed3) -> <IO> ()
+readBed6With :: Int -> Str -> Sink (Bed Bed6) -> <IO> ()
+writeBed6With :: Int -> Str -> Source (Bed Bed6) -> <IO> ()
+readBed12With :: Int -> Str -> Sink (Bed Bed12) -> <IO> ()
+writeBed12With :: Int -> Str -> Source (Bed Bed12) -> <IO> ()
+
+gffEntry a = gffEntryWith (bioRustAnchor 0) a
+entryRoot a = entryRootWith (bioRustAnchor 0) a
+entrySeq a = entrySeqWith (bioRustAnchor 0) a
+entryTxModels a b = entryTxModelsWith (bioRustAnchor 0) a b
+gffGeneInfo a = gffGeneInfoWith (bioRustAnchor 0) a
+attrValues a b = attrValuesWith (bioRustAnchor 0) a b
+appendText a b = appendTextWith (bioRustAnchor 0) a b
+resetFile a = resetFileWith (bioRustAnchor 0) a
+formatFasta a = formatFastaWith (bioRustAnchor 0) a
+formatFastq a = formatFastqWith (bioRustAnchor 0) a
+formatGff3 a b = formatGff3With (bioRustAnchor 0) a b
+formatGtf a = formatGtfWith (bioRustAnchor 0) a
+formatBed3 a = formatBed3With (bioRustAnchor 0) a
+formatBed6 a = formatBed6With (bioRustAnchor 0) a
+formatBed12 a = formatBed12With (bioRustAnchor 0) a
+readFastqPairs a b c = readFastqPairsWith (bioRustAnchor 0) a b c
+writeFastqPairs a b c = writeFastqPairsWith (bioRustAnchor 0) a b c
+readGtfFiltered a b c d = readGtfFilteredWith (bioRustAnchor 0) a b c d
+readGtfLines a b = readGtfLinesWith (bioRustAnchor 0) a b
+gtfTrees a = gtfTreesWith (bioRustAnchor 0) a
+filterGtfLines a b c = filterGtfLinesWith (bioRustAnchor 0) a b c
+fastaNames a = fastaNamesWith (bioRustAnchor 0) a
+writeTranscriptFasta a b c d = writeTranscriptFastaWith (bioRustAnchor 0) a b c d
+writeTranscriptFastaPullNative a b c d = writeTranscriptFastaPullNativeWith (bioRustAnchor 0) a b c d
+writeFastaPullNative a b = writeFastaPullNativeWith (bioRustAnchor 0) a b
+openPairs a b = openPairsWith (bioRustAnchor 0) a b
+nextPairsNative a = nextPairsNativeWith (bioRustAnchor 0) a
+openReads a = openReadsWith (bioRustAnchor 0) a
+nextReadsNative a = nextReadsNativeWith (bioRustAnchor 0) a
+
+-- Instance methods are point-free: a morloc-defined method that passes its
+-- arguments to a native does not build in Rust (compiler
+-- model/compiler/issues/codegen-limits.md).
+
+readFastaNative :: Reader (Fasta NamedSeq)
+readFastaNative path sink = readFastaWith (bioRustAnchor 0) path sink
+writeFastaNative :: Writer (Fasta NamedSeq)
+writeFastaNative path src = writeFastaWith (bioRustAnchor 0) path src
+
+readFastqNative :: Reader (Fastq SeqRead)
+readFastqNative path sink = readFastqWith (bioRustAnchor 0) path sink
+writeFastqNative :: Writer (Fastq SeqRead)
+writeFastqNative path src = writeFastqWith (bioRustAnchor 0) path src
+
+readGff3Native :: Reader (Gff3 (Root Str GffNode))
+readGff3Native path sink = readGff3With (bioRustAnchor 0) path sink
+writeGff3Native :: Writer (Gff3 (Root Str GffNode))
+writeGff3Native path src = writeGff3With (bioRustAnchor 0) path src
+
+readGtfNative :: Reader (Gtf (Root Str GffNode))
+readGtfNative path sink = readGtfWith (bioRustAnchor 0) path sink
+writeGtfNative :: Writer (Gtf (Root Str GffNode))
+writeGtfNative path src = writeGtfWith (bioRustAnchor 0) path src
+
+readBed3Native :: Reader (Bed Bed3)
+readBed3Native path sink = readBed3With (bioRustAnchor 0) path sink
+writeBed3Native :: Writer (Bed Bed3)
+writeBed3Native path src = writeBed3With (bioRustAnchor 0) path src
+
+readBed6Native :: Reader (Bed Bed6)
+readBed6Native path sink = readBed6With (bioRustAnchor 0) path sink
+writeBed6Native :: Writer (Bed Bed6)
+writeBed6Native path src = writeBed6With (bioRustAnchor 0) path src
+
+readBed12Native :: Reader (Bed Bed12)
+readBed12Native path sink = readBed12With (bioRustAnchor 0) path sink
+writeBed12Native :: Writer (Bed Bed12)
+writeBed12Native path src = writeBed12With (bioRustAnchor 0) path src
+
+instance StreamFormattable (Fasta NamedSeq) where
+  readFormat = readFastaNative
+  writeFormat = writeFastaNative
+
+instance StreamFormattable (Fastq SeqRead) where
+  readFormat = readFastqNative
+  writeFormat = writeFastqNative
+
+instance StreamFormattable (Gff3 (Root Str GffNode)) where
+  readFormat = readGff3Native
+  writeFormat = writeGff3Native
+
+instance StreamFormattable (Gtf (Root Str GffNode)) where
+  readFormat = readGtfNative
+  writeFormat = writeGtfNative
+
+instance StreamFormattable (Bed Bed3) where
+  readFormat = readBed3Native
+  writeFormat = writeBed3Native
+
+instance StreamFormattable (Bed Bed6) where
+  readFormat = readBed6Native
+  writeFormat = writeBed6Native
+
+instance StreamFormattable (Bed Bed12) where
+  readFormat = readBed12Native
+  writeFormat = writeBed12Native
